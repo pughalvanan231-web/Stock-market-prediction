@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Trend Analysis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>📈 Stock Analysis</h1>
+            </div>
+            
+            <div class="sidebar-content">
+                <section class="config-section">
+                    <h2>Configuration</h2>
+                    
+                    <div class="form-group">
+                        <label for="comparison-mode">
+                            <input type="checkbox" id="comparison-mode">
+                            Compare two stocks
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="stock1">Primary Stock</label>
+                        <select id="stock1" class="form-control">
+                            {% for symbol, name in stocks.items() %}
+                            <option value="{{ symbol }}">{{ symbol }} - {{ name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" id="stock2-group" style="display: none;">
+                        <label for="stock2">Compare With</label>
+                        <select id="stock2" class="form-control">
+                            {% for symbol, name in stocks.items() %}
+                            <option value="{{ symbol }}">{{ symbol }} - {{ name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </section>
+                
+                <hr>
+                
+                <section class="config-section">
+                    <h2>Date Range</h2>
+                    
+                    <div class="form-group">
+                        <label for="date-preset">Time Period</label>
+                        <select id="date-preset" class="form-control">
+                            <option value="1M">1 Month</option>
+                            <option value="3M">3 Months</option>
+                            <option value="6M">6 Months</option>
+                            <option value="1Y" selected>1 Year</option>
+                            <option value="5Y">5 Years</option>
+                            <option value="Custom">Custom</option>
+                        </select>
+                    </div>
+                    
+                    <div id="custom-dates" style="display: none;">
+                        <div class="form-group">
+                            <label for="start-date">Start Date</label>
+                            <input type="date" id="start-date" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="end-date">End Date</label>
+                            <input type="date" id="end-date" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <p id="date-range-display" class="date-display"></p>
+                </section>
+                
+                <hr>
+                
+                <section class="config-section">
+                    <h2>Analysis Settings</h2>
+                    
+                    <div class="form-group">
+                        <label for="ma-short">Short MA Period</label>
+                        <input type="number" id="ma-short" class="form-control" value="20" min="5" max="50">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="ma-medium">Medium MA Period</label>
+                        <input type="number" id="ma-medium" class="form-control" value="50" min="20" max="100">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="ma-long">Long MA Period</label>
+                        <input type="number" id="ma-long" class="form-control" value="200" min="50" max="300">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="prediction-days">Prediction Horizon (Days)</label>
+                        <input type="range" id="prediction-days" class="form-control range" value="30" min="5" max="60">
+                        <span id="prediction-days-value">30 days</span>
+                    </div>
+                </section>
+                
+                <button id="analyze-btn" class="btn btn-primary btn-block">
+                    🚀 Analyze Stock
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="main-header">
+                <h1>Stock Price Trend Analysis</h1>
+                <p class="subtitle">Real-time technical analysis and predictions</p>
+            </header>
+            
+            <!-- Loading State -->
+            <div id="loading" class="loading-overlay" style="display: none;">
+                <div class="spinner"></div>
+                <p>Fetching stock data...</p>
+            </div>
+            
+            <!-- Initial State -->
+            <div id="initial-state" class="initial-state">
+                <div class="welcome-card">
+                    <h2>Welcome to Stock Analysis Dashboard</h2>
+                    <p>Select a stock from the sidebar and click "Analyze Stock" to get started.</p>
+                    <ul class="feature-list">
+                        <li>📊 Real-time stock data from Yahoo Finance</li>
+                        <li>📈 Technical indicators (MA, RSI, Volatility)</li>
+                        <li>🔮 Price predictions using machine learning</li>
+                        <li>📉 Compare multiple stocks side-by-side</li>
+                        <li>📥 Download data as CSV</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Results Container -->
+            <div id="results" class="results-container" style="display: none;">
+                <!-- Tab Navigation -->
+                <nav class="tab-nav">
+                    <button class="tab-btn active" data-tab="overview">Overview</button>
+                    <button class="tab-btn" data-tab="analysis">Technical Analysis</button>
+                    <button class="tab-btn" data-tab="comparison">Comparison</button>
+                    <button class="tab-btn" data-tab="data">Raw Data</button>
+                </nav>
+                
+                <!-- Overview Tab -->
+                <div id="overview-tab" class="tab-content active">
+                    <div id="stock-headers"></div>
+                    <div id="metrics-container"></div>
+                    <div id="main-chart"></div>
+                </div>
+                
+                <!-- Analysis Tab -->
+                <div id="analysis-tab" class="tab-content">
+                    <div id="analysis-content"></div>
+                    <div id="prediction-chart"></div>
+                </div>
+                
+                <!-- Comparison Tab -->
+                <div id="comparison-tab" class="tab-content">
+                    <div id="comparison-content"></div>
+                </div>
+                
+                <!-- Data Tab -->
+                <div id="data-tab" class="tab-content">
+                    <div id="raw-data-content"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Stock Price Trend Analysis Dashboard</p>
+    </footer>
+    
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

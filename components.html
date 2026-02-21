@@ -1,0 +1,43 @@
+<!-- Stock Trend Analysis Dashboard HTML Templates -->
+
+<!-- Trend Indicator Template -->
+<template id="trend-indicator">
+    <div style="text-align: right;">
+        <span class="trend-indicator {{trend_class}}">
+            {{signal}} {{trend}}
+        </span>
+    </div>
+</template>
+
+<!-- Metric Card Template -->
+<template id="stat-card">
+    <div class="stat-card">
+        <div class="stat-label">{{label}}</div>
+        <div class="stat-value" style="{{style}}">{{value}}</div>
+    </div>
+</template>
+
+<!-- Company Header Template -->
+<template id="company-header">
+    <div class="company-header">
+        <h2>{{company_name}}</h2>
+        <p style="color: var(--text-secondary);">{{symbol}} • {{sector}}</p>
+    </div>
+</template>
+
+<!-- Footer Template -->
+<template id="footer">
+    <div style="text-align: center; color: #64748b; padding: 1rem; font-size: 0.875rem;">
+        Stock Price Trend Analysis Dashboard
+    </div>
+</template>
+
+<!-- Subtitle Template -->
+<template id="subtitle">
+    <p style="color: var(--text-secondary); margin-bottom: 2rem;">{{text}}</p>
+</template>
+
+<!-- Date Range Display Template -->
+<template id="date-range">
+    <p style="color: var(--text-secondary); font-size: 0.875rem;">{{start_date}} - {{end_date}}</p>
+</template>
